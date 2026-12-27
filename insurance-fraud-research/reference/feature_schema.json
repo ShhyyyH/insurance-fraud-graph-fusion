@@ -1,0 +1,85 @@
+{
+  "features": [
+    {
+      "name": "claim_count",
+      "definition": "该机构住院与门诊理赔总数"
+    },
+    {
+      "name": "inpatient_fraction",
+      "definition": "住院理赔数 / 理赔总数"
+    },
+    {
+      "name": "unique_patient_count",
+      "definition": "该机构理赔中不同非空 BeneID 数"
+    },
+    {
+      "name": "unique_physician_count",
+      "definition": "该机构三类医生字段合并去重后的非空医生数"
+    },
+    {
+      "name": "reimbursement_sum",
+      "definition": "有效 InscClaimAmtReimbursed 的合计"
+    },
+    {
+      "name": "reimbursement_mean",
+      "definition": "有效报销金额的均值"
+    },
+    {
+      "name": "reimbursement_std",
+      "definition": "有效报销金额的总体标准差，ddof=0；仅一个有效值时为0"
+    },
+    {
+      "name": "reimbursement_max",
+      "definition": "有效报销金额的最大值"
+    },
+    {
+      "name": "deductible_sum",
+      "definition": "有效 DeductibleAmtPaid 的合计"
+    },
+    {
+      "name": "deductible_mean",
+      "definition": "有效自付金额的均值"
+    },
+    {
+      "name": "deductible_missing_fraction",
+      "definition": "自付金额缺失的理赔数 / 理赔总数"
+    },
+    {
+      "name": "claim_duration_mean",
+      "definition": "有效 ClaimEndDt 减 ClaimStartDt 的日数均值，同日为0"
+    },
+    {
+      "name": "claim_duration_std",
+      "definition": "有效理赔日数的总体标准差，ddof=0；仅一个有效值时为0"
+    },
+    {
+      "name": "claim_duration_max",
+      "definition": "有效理赔日数的最大值"
+    },
+    {
+      "name": "claim_duration_missing_fraction",
+      "definition": "起止日期有缺失的理赔数 / 理赔总数"
+    },
+    {
+      "name": "attending_missing_fraction",
+      "definition": "AttendingPhysician 缺失的理赔比例"
+    },
+    {
+      "name": "operating_missing_fraction",
+      "definition": "OperatingPhysician 缺失的理赔比例"
+    },
+    {
+      "name": "other_physician_missing_fraction",
+      "definition": "OtherPhysician 缺失的理赔比例"
+    }
+  ],
+  "join_key_only": "node_index；Provider只在nodes.csv中用于回查，不能作为输入",
+  "missing_representation": "空白单元格；原始聚合未填补或缩放",
+  "preprocessing_next": "后续仅用训练区拟合填补/缩放参数",
+  "label_mapping": {
+    "No": 0,
+    "Yes": 1
+  },
+  "graph_weight": "首轮采用adjacency_value=1；shared_entity_count只供核查或另行冻结的加权研究",
+  "edge_storage": "无向边每种关系只存一次，source_index<target_index；无自环；同一节点对可有两种关系"
+}

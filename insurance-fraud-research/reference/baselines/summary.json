@@ -1,0 +1,258 @@
+{
+  "folds": 5,
+  "configurations": [
+    {
+      "variant": "own",
+      "feature_count": 18,
+      "model": "lr",
+      "ap": {
+        "n": 5,
+        "mean": 0.7393595306332856,
+        "sd": 0.03563001058507005
+      }
+    },
+    {
+      "variant": "own",
+      "feature_count": 18,
+      "model": "rf",
+      "ap": {
+        "n": 5,
+        "mean": 0.7284759248894435,
+        "sd": 0.05184655647949082
+      }
+    },
+    {
+      "variant": "own",
+      "feature_count": 18,
+      "model": "xgb",
+      "ap": {
+        "n": 5,
+        "mean": 0.7418525518375805,
+        "sd": 0.047194517157758936
+      }
+    },
+    {
+      "variant": "quantity",
+      "feature_count": 22,
+      "model": "lr",
+      "ap": {
+        "n": 5,
+        "mean": 0.7391862273916118,
+        "sd": 0.034868326918289824
+      }
+    },
+    {
+      "variant": "quantity",
+      "feature_count": 22,
+      "model": "rf",
+      "ap": {
+        "n": 5,
+        "mean": 0.7293239774993575,
+        "sd": 0.05338966168905974
+      }
+    },
+    {
+      "variant": "quantity",
+      "feature_count": 22,
+      "model": "xgb",
+      "ap": {
+        "n": 5,
+        "mean": 0.7388961734178355,
+        "sd": 0.05063196270286393
+      }
+    },
+    {
+      "variant": "neighbor_attributes",
+      "feature_count": 58,
+      "model": "lr",
+      "ap": {
+        "n": 5,
+        "mean": 0.7287286557082667,
+        "sd": 0.03893394367635177
+      }
+    },
+    {
+      "variant": "neighbor_attributes",
+      "feature_count": 58,
+      "model": "rf",
+      "ap": {
+        "n": 5,
+        "mean": 0.680289104072123,
+        "sd": 0.07257011195708567
+      }
+    },
+    {
+      "variant": "neighbor_attributes",
+      "feature_count": 58,
+      "model": "xgb",
+      "ap": {
+        "n": 5,
+        "mean": 0.7189548149074853,
+        "sd": 0.0628773061083548
+      }
+    }
+  ],
+  "paired_ap_differences": [
+    {
+      "comparison": "quantity-own",
+      "model": "lr",
+      "per_fold_delta": [
+        -0.003263601043060227,
+        -0.0005356766932705925,
+        0.0009124998896471448,
+        0.0032793206004606557,
+        -0.0012590589621463977
+      ],
+      "n": 5,
+      "mean": -0.00017330324167388333,
+      "sd": 0.002447432345309906,
+      "positive_folds": 2,
+      "tied_folds": 0,
+      "negative_folds": 3
+    },
+    {
+      "comparison": "quantity-own",
+      "model": "rf",
+      "per_fold_delta": [
+        -0.011767641466038037,
+        0.010425596519558322,
+        0.009397508523784848,
+        -0.014089240523074253,
+        0.010274039995338824
+      ],
+      "n": 5,
+      "mean": 0.0008480526099139407,
+      "sd": 0.012609026975875294,
+      "positive_folds": 3,
+      "tied_folds": 0,
+      "negative_folds": 2
+    },
+    {
+      "comparison": "quantity-own",
+      "model": "xgb",
+      "per_fold_delta": [
+        0.0032332155129380924,
+        -0.009817954941928386,
+        -0.006751124292107447,
+        -0.0008598060167963606,
+        -0.0005862223608307238
+      ],
+      "n": 5,
+      "mean": -0.002956378419744965,
+      "sd": 0.005239409729194486,
+      "positive_folds": 1,
+      "tied_folds": 0,
+      "negative_folds": 4
+    },
+    {
+      "comparison": "neighbor_attributes-quantity",
+      "model": "lr",
+      "per_fold_delta": [
+        -0.012205396909081068,
+        -0.011862442208808388,
+        -0.007438641976518223,
+        -0.02112479968654013,
+        0.0003434223642223566
+      ],
+      "n": 5,
+      "mean": -0.010457571683345091,
+      "sd": 0.007819746103223751,
+      "positive_folds": 1,
+      "tied_folds": 0,
+      "negative_folds": 4
+    },
+    {
+      "comparison": "neighbor_attributes-quantity",
+      "model": "rf",
+      "per_fold_delta": [
+        -0.034942733059200926,
+        -0.027489762843453835,
+        -0.06388322628672627,
+        -0.09007379340471355,
+        -0.028784851542077772
+      ],
+      "n": 5,
+      "mean": -0.04903487342723447,
+      "sd": 0.027283283032504227,
+      "positive_folds": 0,
+      "tied_folds": 0,
+      "negative_folds": 5
+    },
+    {
+      "comparison": "neighbor_attributes-quantity",
+      "model": "xgb",
+      "per_fold_delta": [
+        -0.020773108580245392,
+        -0.016084278826052234,
+        -0.018822454001315214,
+        -0.047342008201398444,
+        0.0033150570572595406
+      ],
+      "n": 5,
+      "mean": -0.019941358510350348,
+      "sd": 0.018086440277975076,
+      "positive_folds": 1,
+      "tied_folds": 0,
+      "negative_folds": 4
+    },
+    {
+      "comparison": "neighbor_attributes-own",
+      "model": "lr",
+      "per_fold_delta": [
+        -0.015468997952141295,
+        -0.01239811890207898,
+        -0.0065261420868710784,
+        -0.017845479086079474,
+        -0.0009156365979240411
+      ],
+      "n": 5,
+      "mean": -0.010630874925018973,
+      "sd": 0.006888682499680937,
+      "positive_folds": 0,
+      "tied_folds": 0,
+      "negative_folds": 5
+    },
+    {
+      "comparison": "neighbor_attributes-own",
+      "model": "rf",
+      "per_fold_delta": [
+        -0.04671037452523896,
+        -0.017064166323895513,
+        -0.05448571776294142,
+        -0.10416303392778781,
+        -0.018510811546738948
+      ],
+      "n": 5,
+      "mean": -0.04818682081732053,
+      "sd": 0.0354417747140227,
+      "positive_folds": 0,
+      "tied_folds": 0,
+      "negative_folds": 5
+    },
+    {
+      "comparison": "neighbor_attributes-own",
+      "model": "xgb",
+      "per_fold_delta": [
+        -0.0175398930673073,
+        -0.02590223376798062,
+        -0.02557357829342266,
+        -0.048201814218194805,
+        0.002728834696428817
+      ],
+      "n": 5,
+      "mean": -0.022897736930095315,
+      "sd": 0.018316052521217936,
+      "positive_folds": 1,
+      "tied_folds": 0,
+      "negative_folds": 4
+    }
+  ],
+  "sd_is_confidence_interval": false,
+  "folds_are_independent_samples": false,
+  "f1_thresholds_selected_on_fold_validation": true,
+  "test_evaluation": null,
+  "development_providers": 4598,
+  "development_positives": 430,
+  "sealed_test_providers": 812,
+  "interpretation": "开发池已经用于选题和特征讨论；该检查只能描述固定方案跨划分的稳定性，不能消除探索偏差或替代独立最终测试。五折训练集重叠，折间不是独立样本，标准差不是置信区间。RF候选数相同仍不等于完全容量相同或候选特征概率相同。"
+}

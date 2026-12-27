@@ -1,0 +1,4 @@
+# Original run: Python 3.14.7 (macOS, CPU)
+# numpy==2.5.5, scipy==1.18.1, scikit-learn==1.9.1, xgboost==3.4.1, torch==2.15.0
+# Plots: matplotlib==3.11.2 via requirements-figures.txt
+-r research/requirements_neural.txt

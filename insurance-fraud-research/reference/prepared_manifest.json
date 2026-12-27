@@ -1,0 +1,52 @@
+{
+  "task": "provider_classification_preparation",
+  "protocol_sha256": "a72d4f9e330a4631e2a7f836529a7cf6f853ac5ca04d72265fa7adfa19d2685a",
+  "created_at": "2026-11-24T20:23:08.679267+08:00",
+  "python": "3.14.7 (main, Aug  5 2026, 10:29:49) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "dependency": "Python standard library only",
+  "code_sha256": "6d64a6c4e346fea335eca3a846147ff053871e6b6d116ed4f623cd52a3c405be",
+  "source_sha256": {
+    "Train-1542865627584.csv": "09315a0e0c262ddfb91df15df76b196a80de2ff1001fad46b362b562df2e7e43",
+    "Train_Beneficiarydata-1542865627584.csv": "1fb7fb14efeaae04b970bfeb3176cdf938c755748217377109081d6dae01ecfd",
+    "Train_Inpatientdata-1542865627584.csv": "395bc2d01a102bf44a26ba4b36c63e7086943eaf2d5d1489c776bf47d1613ac0",
+    "Train_Outpatientdata-1542865627584.csv": "f532ed7e25f50d6abf3ba89ceeb2a23e2a352792f90d086b13999a561fd23889"
+  },
+  "feature_count": 18,
+  "nodes": 5410,
+  "split_algorithm": "stdlib_largest_remainder_two_stage_v1; sorted IDs/classes; random.Random(42) reinitialized per stage; temporary=ceil(0.3*N), test=ceil(0.5*temporary); allocation ties by class ascending",
+  "split_counts": {
+    "train": {
+      "providers": 3787,
+      "positive": 354,
+      "negative": 3433
+    },
+    "validation": {
+      "providers": 811,
+      "positive": 76,
+      "negative": 735
+    },
+    "test": {
+      "providers": 812,
+      "positive": 76,
+      "negative": 736
+    }
+  },
+  "graph_visibility": "静态历史批次、全图无标签上下文（transductive）",
+  "provenance": "原始来源、真实/合成属性、标签形成过程及许可仍待有限核实；不能声称已核实为真实CMS欺诈数据。",
+  "evaluation_results": null,
+  "preprocessing_fitted": false,
+  "output_sha256": {
+    "feature_schema.json": "55ab97d782e0f1295e94ccdcebe6854df59509f8e06b43c3c8fa623462873563",
+    "features.csv": "e39b3895932f4d451696e380d5f9e497c01e4d62df1413dd8ff344c5d85e1d1d",
+    "nodes.csv": "61033de6fd4659aaaf3a977e5818912443104ba0a057e984559d5e4173b378d9",
+    "protocol.json": "a72d4f9e330a4631e2a7f836529a7cf6f853ac5ca04d72265fa7adfa19d2685a",
+    "quality_checks.json": "3fd46e648f291f1410b37b5132b6dbec9d078c1b79d4b39500af614fd27118fc",
+    "relations.csv": "2918514371bbd94449109d453d9b31e5562c2615c27d1e0e97724b296d73a6e0",
+    "splits.csv": "714066ae84206fb53e09458311717b3472487f2327d55bce7ad7053fd3a7baf9",
+    "test/labels.csv": "05b415994f7be00bbd2a58366cf043c68ef461b57f867336725f079d1c906479",
+    "train/labels.csv": "f593f323cdcf4eb0ae75363bf2d85a2500392b2d52284fa1ac3c95fb490066d8",
+    "validation/labels.csv": "0141493cd4fc654a1a23ed9468f564a8d7b689ca2acb354f8ef0ebfe6ce77ef8"
+  },
+  "archived_manifest_sha256": "2a8fdceaf93f245cd3e107ee63b2eda018662b3b0434a53c34088fa172699791",
+  "metadata_note": "Original prepared snapshot metadata with portable filenames and protocol digest. Data payload digests are unchanged."
+}

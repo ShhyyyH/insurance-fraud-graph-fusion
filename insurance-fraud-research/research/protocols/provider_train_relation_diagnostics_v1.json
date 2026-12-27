@@ -1,0 +1,63 @@
+{
+  "version": "provider_train_relation_diagnostics_v1",
+  "date": "2026-11-24",
+  "prepared_data": "outputs/provider_data_runs/20261124_202304_v1_b466ee47",
+  "prepared_manifest_sha256": "20d0dc2a854ad3e743214c3e2d8f1874172c34857d1e2ada83c673f9d6768f9e",
+  "data_protocol_sha256": "a72d4f9e330a4631e2a7f836529a7cf6f853ac5ca04d72265fa7adfa19d2685a",
+  "helper_sha256": "f2b06cf5256abf2f9f72df3ced668ad8a621e1aa092b274e0d73954ed09d276d",
+  "input_csv_whitelist": [
+    "nodes.csv",
+    "splits.csv",
+    "train/labels.csv",
+    "relations.csv"
+  ],
+  "label_access": "仅prepared_data/train/labels.csv；不得打开验证/测试标签，原始Train标签文件包含留出机构，亦不读取。",
+  "relations": [
+    "shared_patient",
+    "shared_physician"
+  ],
+  "coverage": "只以训练机构为目标，分别统计静态全图邻居覆盖和训练诱导子图邻居覆盖；按训练标签0/1分开报告覆盖及度数分布。",
+  "mixing_scope": "所有标签混合统计只计算两端均为训练机构的无向边；跨区边只作无标签覆盖统计，不把未知标签当0。每种关系每对机构只计一次。",
+  "strength_bins": [
+    {
+      "id": "all",
+      "min": 1,
+      "max": null
+    },
+    {
+      "id": "one",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "id": "two_to_four",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "id": "five_plus",
+      "min": 5,
+      "max": null
+    }
+  ],
+  "mixing_definitions": {
+    "edge_counts": "11=两端潜在欺诈标注；01=异类；00=两端其他标注。共享实体数只用于分档，不作为重复边权。",
+    "uniform_label_chance": "在N个训练机构中均匀打乱并保持N1/N0计数的标签：E11=M*N1*(N1-1)/(N*(N-1))，E01=M*2*N1*N0/(N*(N-1))，E00=M*N0*(N0-1)/(N*(N-1))。这是精确机会期望，非显著性检验。",
+    "endpoint_chance": "a1=(2*M11+M01)/(2*M)，a0=1-a1；同类机会比例=a1^2+a0^2。",
+    "attribute_assortativity": "h=(M11+M00)/M；Newman r=(h-(a1^2+a0^2))/(1-(a1^2+a0^2))。反映超出边端类别边际比例的同类倾向，不控制所有机构规模或度分布混杂。",
+    "conditional_neighbors": "报告阳性/阴性端点的邻居阳性比例（按边端加权），并另报非孤立节点等权平均；两种分母明确区分。",
+    "undefined": "无边、无某类边端或分母为0时保留null，并记录原因；不以0替代不可计算值。"
+  },
+  "interpretation": "描述性训练区诊断；不是分类性能、显著性、因果解释、团伙真值或创新证明。诊断不自动挑选连边阈值，不修改既有图/划分，不拟合模型。",
+  "sources": [
+    {
+      "title": "Newman (2003), Mixing patterns in networks, Eq. 2",
+      "url": "https://doi.org/10.1103/PhysRevE.67.026126"
+    },
+    {
+      "title": "NetworkX attribute assortativity derivation",
+      "url": "https://networkx.org/nx-guides/content/algorithms/assortativity/correlation.html"
+    }
+  ],
+  "execution": "本次只实现并以手工样例自检；由学生运行菜单8生成实际训练区诊断。"
+}

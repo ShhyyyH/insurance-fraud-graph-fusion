@@ -1,0 +1,41 @@
+{
+  "version": "provider_train_size_diagnostics_v1",
+  "date": "2026-11-24",
+  "base_protocol": "research/protocols/provider_train_relation_diagnostics_v1.json",
+  "base_protocol_sha256": "8c3560c7437d83c67efe3aa19137d540642dad10face4ae429472e1bc3828d42",
+  "code_dependencies_sha256": {
+    "diagnose_provider_relations.py": "0ff6e22dfc19a50699f7b00aed5a7fe95054ca4bed4eea255697f51b1065c50b",
+    "prepare_provider_data.py": "f2b06cf5256abf2f9f72df3ced668ad8a621e1aa092b274e0d73954ed09d276d"
+  },
+  "size_fields": [
+    "claim_count",
+    "unique_patient_count",
+    "unique_physician_count"
+  ],
+  "contexts": [
+    "full_static_context",
+    "train_induced"
+  ],
+  "graph_fields": [
+    "neighbor_count",
+    "shared_entity_pair_sum"
+  ],
+  "input_csv_whitelist": [
+    "nodes.csv",
+    "splits.csv",
+    "train/labels.csv",
+    "relations.csv",
+    "features.csv"
+  ],
+  "definitions": {
+    "targets": "仅训练机构；非训练机构自身规模不参与统计。沿用原静态全图可见性，另给出训练诱导子图对照。",
+    "neighbor_count": "同一关系下不同相邻机构的个数；无邻居保留为0。",
+    "shared_entity_pair_sum": "对每个邻居的shared_entity_count求和。同一患者/医生连接多个邻居会重复计入，不等于机构去重患者/医生数，也不是理赔次数。",
+    "spearman": "完整成对样本上计算平均并列秩的Pearson相关；无p值或置信区间。缺失对排除并报告数量，少于2对或任一秩常量返回null及原因。",
+    "size_bands": "只用训练机构claim_count；p=.2,.4,.6,.8按(n-1)p线性插值，边界重复保留。等于边界进入较低档，不拆并列值。报告全部5档，空档统计保留null。band=0代表全体，不是第0分位档。",
+    "within_band": "同一训练规模档内按全体/标签0/标签1描述覆盖、数量分布和理赔量-邻居数相关；不构成因果调整或风险增量证明。",
+    "scatter_data": "scatter_data_train_only.csv只含训练机构点数据，尚未生成绘图文件；node_index仅作回查索引。"
+  },
+  "interpretation": "训练区描述性诊断；相关、分层和类别差异不证明因果、显著性、预测增量或图无效。不修改数据、既有模型、划分、连边阈值或环境。",
+  "execution": "仅新增程序并用手工构造样例检查；由用户运行菜单11生成实际训练区诊断；不训练模型，不读取验证/测试标签。"
+}

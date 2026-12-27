@@ -1,0 +1,51 @@
+{
+  "version": "provider_neural_checkpoint_selection_v2",
+  "date": "2026-11-24",
+  "v1_protocol": "research/protocols/provider_neural_baselines_v1.json",
+  "v1_protocol_sha256": "36c9973446b91e037e61e432b616f1c4be9a7ae54b57db3ad8df8ba3d7845812",
+  "v1_helper_sha256": "2e9cfed95be33c37dbe7a86ca9c7da242d4af3057f5b37b860b1386204906997",
+  "prior_v1_run": "outputs/provider_neural_runs/20261124_213611_neural_v1_a1423d42",
+  "prior_v1_manifest_sha256": "d1bf80052d8b1ac5c7dbbf50125e3238feb055948637031805b5cd7a4cf339b4",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "max_epochs": 200,
+  "evaluation_epochs": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100,
+    110,
+    120,
+    130,
+    140,
+    150,
+    160,
+    170,
+    180,
+    190,
+    200
+  ],
+  "controls": "完全沿用v1的同一数据划分、18列处理、CPU/线程、结构、优化器及参数。只改变初始化种子，并新增预定间隔的验证评估与最佳轮次保存；不改学习率、宽度、关系或数据。",
+  "budget": "4种网络×3个种子=12次完整训练；每次检查20个候选轮次，共240个验证AP。无early stopping，仍各训练200轮。",
+  "selection": "每个网络/种子只按预定候选轮次的验证AP最大值选checkpoint，完全相同取较早轮次。不用F1或测试指标选轮。不挑最佳种子，不在此次运行自动搜索其他设置。",
+  "label_boundary": "验证标签用于模型轮次选择和开发评价，eval/no_grad下计算，不参与损失反传、优化器更新或训练停止。训练监督仍只用训练标签；测试标签不打开或计算哈希。",
+  "curves": "每个预定轮次保存post-update验证AP、eval模式下训练与验证的同一加权BCE（权重仅由训练标签计算），并保存这些轮次的验证评分。原每轮训练损失为train模式含dropout、更新前数值，名称分开。",
+  "state_safety": "最佳state_dict逐张量detach/clone固定快照，不能保存继续变化的引用。eval恢复train模式并校验torch RNG未被评估消耗；最终权重和评分另外保留。",
+  "prior_consistency": "seed42的最终评分与已保存v1末轮评分按机构逐项核对，绝对误差上限1e-6，超出则中止并记录。保证新增验证评估未悄悄改变末轮轨迹。",
+  "summary": "每种网络报告3种子的最佳轮次AP及末轮AP均值、样本标准差ddof=1；按同一种子配对计算GNN相对MLP的最佳AP差值、相对各自末轮的差值，以及相对原最佳自身基线的差值；全部12次逐项输出。",
+  "interpretation": "这是在v1结果已知后固定的开发检查，最佳AP有选择乐观性。三个初始化种子仍是同一划分、同一验证人群，不是独立数据复现或显著性证据。原经典基线未调参，不据此宣布最优方法或创新。",
+  "followup_limit": "本轮不继续扩大参数搜索。若GNN最佳轮次平均结果仍不能超过MLP和原最佳自身基线，则先重新评估图提升这一研究假设，再决定后续问题；不自动堆叠更复杂模块。",
+  "sources": [
+    "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html"
+  ],
+  "execution": "本次实现和手工样例自检；正式课程数据检查由学生运行菜单10。原菜单9规则、代码与结果不修改。"
+}

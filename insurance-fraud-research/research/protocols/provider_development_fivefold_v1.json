@@ -1,0 +1,46 @@
+{
+  "prepared_data": "outputs/provider_data_runs/20261124_202304_v1_b466ee47",
+  "prepared_manifest_sha256": "20d0dc2a854ad3e743214c3e2d8f1874172c34857d1e2ada83c673f9d6768f9e",
+  "data_protocol_sha256": "a72d4f9e330a4631e2a7f836529a7cf6f853ac5ca04d72265fa7adfa19d2685a",
+  "version": "provider_development_fivefold_v1",
+  "date": "2026-11-25",
+  "base_protocol": "research/protocols/provider_own_features_baselines_v1.json",
+  "base_protocol_sha256": "5f1de51446d95965f8303a1be1ef2064e2d2eac999fc4f0cbdb14617e11677f1",
+  "helpers_sha256": {
+    "provider_baselines.py": "21879882315983001ecbfe3f687d7eb0526210be3588e7144f08bc8bf975e317",
+    "prepare_provider_data.py": "f2b06cf5256abf2f9f72df3ced668ad8a621e1aa092b274e0d73954ed09d276d",
+    "provider_quantity_baselines.py": "3b50dd846fe75a317f88b4c1bac690a8905452015d3a0e41ead94dc85d9a037b",
+    "provider_nested_neighbor_baselines.py": "ab6c4faa1de26751de9b772e5379505ff18a7c8ad9b49d4e72c48d7393c876f7"
+  },
+  "folds": 5,
+  "split_seed": 42,
+  "model_seed": 42,
+  "rf_max_features": 4,
+  "variants": [
+    {
+      "id": "own",
+      "feature_count": 18
+    },
+    {
+      "id": "quantity",
+      "feature_count": 22
+    },
+    {
+      "id": "neighbor_attributes",
+      "feature_count": 58
+    }
+  ],
+  "development_providers": 4598,
+  "development_positives": 430,
+  "sealed_test_providers": 812,
+  "partition_rule": "只合并原train与validation作为开发池，按node_index排序；StratifiedKFold(5,shuffle=True,random_state=42)。原test机构永不进入任一折的监督训练或评价；不读、不计算test/labels.csv指纹。",
+  "visibility": "沿用静态全图无标签上下文：全5410机构的已知自身特征与关系可见，跨折/跨原分区边保留。原test机构可提供已知无标签邻居属性，不能声称未来时点或新机构泛化。",
+  "preprocessing": "每折只用该折训练机构原18列拟合中位数，再填补全图并构造18/22/58矩阵。LR分别只在当折训练的对应矩阵上拟合StandardScaler。58前22列及22前18列逐值一致。五折中位数和缩放器不可复用。",
+  "training": "每折每设置LR/RF/XGBoost各一次，共45次新拟合。模型参数沿用base_protocol，RF三种维度都显式max_features=4；各模型random_state=42，类别权重只由当折训练监督计算。无调参、早停、重采样、特征筛选或新GNN；不引用旧模型当折性能。",
+  "label_access": "原train/labels.csv与validation/labels.csv用于分层；训练函数只接收当折训练标签，不接收该折验证标签。全部45个模型的验证评分保存后，再单独按分折方案取验证标签计算指标。不打开test/labels.csv。",
+  "metrics": "主要AP。另报ROC-AUC、开发参考F1及ceil(5%N_fold)预算指标。F1阈值仍在当折验证标签上选得，只是开发参考，不是无偏F1或最终阈值；不用于调参或选折。",
+  "summary": "报告全部45组结果，以及9组设置/模型的五折AP算术均值与样本标准差。对同一模型逐折计算quantity-own、neighbor_attributes-quantity、neighbor_attributes-own的AP差值，报告均值、样本标准差、正/零/负次数；不挑最佳折、不报告独立重复或显著性p值，不用合并OOF分数取代折均值。",
+  "limitations": "开发池已经用于选题和特征讨论；该检查只能描述固定方案跨划分的稳定性，不能消除探索偏差或替代独立最终测试。五折训练集重叠，折间不是独立样本，标准差不是置信区间。RF候选数相同仍不等于完全容量相同或候选特征概率相同。",
+  "output_policy": "新建独立输出，保存分折ID、原test封存ID、每折中位数、特征schema、模型/缩放器、所有验证评分、评价与汇总及指纹。已有输出拒绝覆盖，中断标为未完成，不能跳过失败折挑选结果。",
+  "execution": "AI仅实现并检查手工构造样例；正式45次比较由用户从菜单14运行。"
+}

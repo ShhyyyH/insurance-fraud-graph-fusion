@@ -1,0 +1,47 @@
+{
+  "beneficiary_rows": 138556,
+  "claim_rows": {
+    "Train_Inpatientdata-1542865627584.csv": 40474,
+    "Train_Outpatientdata-1542865627584.csv": 517737
+  },
+  "unique_claim_ids": 558211,
+  "missing_values": {
+    "InscClaimAmtReimbursed": 0,
+    "DeductibleAmtPaid": 899,
+    "OperatingPhysician": 443764,
+    "OtherPhysician": 358475,
+    "AttendingPhysician": 1508
+  },
+  "unmatched_keys": 0,
+  "duplicate_claim_ids": 0,
+  "graph": {
+    "nodes": 5410,
+    "shared_patient_edges": 168104,
+    "shared_physician_edges": 6243,
+    "union_pairs": 170676,
+    "both_relation_pairs": 3671,
+    "isolated_nodes": 17,
+    "cross_split_union_pairs": 82176,
+    "cross_split_edges_retained": true
+  },
+  "feature_missing_counts": {
+    "claim_count": 0,
+    "inpatient_fraction": 0,
+    "unique_patient_count": 0,
+    "unique_physician_count": 0,
+    "reimbursement_sum": 0,
+    "reimbursement_mean": 0,
+    "reimbursement_std": 0,
+    "reimbursement_max": 0,
+    "deductible_sum": 1,
+    "deductible_mean": 1,
+    "deductible_missing_fraction": 0,
+    "claim_duration_mean": 0,
+    "claim_duration_std": 0,
+    "claim_duration_max": 0,
+    "claim_duration_missing_fraction": 0,
+    "attending_missing_fraction": 0,
+    "operating_missing_fraction": 0,
+    "other_physician_missing_fraction": 0
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "version": "provider_fusion_attribution_design_v1",
+  "date": "2026-11-25",
+  "status": "design_only_not_executable_protocol",
+  "new_code": false,
+  "new_training": false,
+  "test_labels_read": false,
+  "menu18_added": false,
+  "question": "T+trained relational network versus T+trained nonrelational network under matched selection budgets",
+  "existing_references": [
+    {
+      "path": "research/protocols/provider_neural_baselines_v1.json",
+      "sha256": "36c9973446b91e037e61e432b616f1c4be9a7ae54b57db3ad8df8ba3d7845812"
+    },
+    {
+      "path": "research/protocols/provider_neural_checkpoint_selection_v2.json",
+      "sha256": "4f4e9e4dba3f263bfa475e04779506cbec7d4aa1638531eb5f7e8155c79109c2"
+    },
+    {
+      "path": "research/protocols/provider_own_features_baselines_v1.json",
+      "sha256": "0d508b2f3b8d57dd0b09579439b6161cc9c0d9f611cd316bbf54621661f630ac"
+    },
+    {
+      "path": "research/protocols/provider_development_fivefold_v1.json",
+      "sha256": "e1fd61b05bffb10dc279551662fa13bd0d4ace60b162789a3622fd2238e5cdcc"
+    },
+    {
+      "path": "research/provider_neural_baselines.py",
+      "sha256": "2e9cfed95be33c37dbe7a86ca9c7da242d4af3057f5b37b860b1386204906997"
+    }
+  ],
+  "sources_record": {
+    "path": "outputs/provider_research_review_20261125/topic_decision_sources.json",
+    "sha256": "98eb9c202788d57a6e45884db5f1909a1a4a1dc793ab2bb5a9bc107af0f22603"
+  },
+  "data": {
+    "development_providers": 4598,
+    "sealed_test_providers": 812,
+    "outer_folds": "reuse saved fivefold memberships, already explored development data",
+    "inner_selection_fraction": 0.2,
+    "inner_splitter": "StratifiedShuffleSplit(n_splits=1,test_size=0.2,random_state=20261125)",
+    "context": "full static unlabeled graph; not inductive or temporal",
+    "test_labels_policy": "do not open or hash"
+  },
+  "features": {
+    "own": 18,
+    "graph_relations": [
+      "shared_patient"
+    ],
+    "neighbor_mean": "binary undirected, uniform, no self loops",
+    "preprocessing_fit_role": "inner_fit_only"
+  },
+  "groups": {
+    "A": "T",
+    "B": "T+M48",
+    "C": "T+G32",
+    "D_capacity_check": "T+M32"
+  },
+  "parameter_counts": {
+    "M32": 1697,
+    "G32": 3297,
+    "M48": 3313
+  },
+  "capacity_limitation": "parameter counts close, not identical function capacity; report both C-B and C-D",
+  "tabular": {
+    "model": {
+      "id": "xgb",
+      "name": "XGBoost",
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "min_child_weight": 1,
+        "subsample": 1.0,
+        "colsample_bytree": 1.0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 1.0,
+        "gamma": 0.0,
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "tree_method": "hist",
+        "device": "cpu",
+        "n_jobs": 2,
+        "random_state": 42
+      },
+      "scale_pos_weight": "训练标签中negative/positive，仅从训练区计算"
+    },
+    "fits_per_outer_fold": 1,
+    "class_weight_role": "inner_fit_only"
+  },
+  "neural": {
+    "hidden_layers": 2,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "epochs": 200,
+    "evaluation_epochs": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      100,
+      110,
+      120,
+      130,
+      140,
+      150,
+      160,
+      170,
+      180,
+      190,
+      200
+    ],
+    "checkpoint_selection": "maximum inner AP, earliest epoch on ties",
+    "optimizer": "AdamW",
+    "lr": 0.01,
+    "weight_decay": 0.0005,
+    "dropout": 0.3,
+    "gradient_clip": 5.0,
+    "loss": "weighted BCE; inner fit labels only",
+    "threads": 2,
+    "device": "cpu"
+  },
+  "fusion": {
+    "formula": "(1-alpha)*T+alpha*N",
+    "alpha_grid": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "selection": "maximum inner AP, smaller alpha on ties",
+    "checkpoint_first_then_alpha": true,
+    "refit_after_selection": false
+  },
+  "budget": {
+    "tabular_fits": 5,
+    "neural_fits": 45,
+    "total_fits": 50,
+    "neural_epochs_total": 9000,
+    "inner_checkpoint_AP_evaluations": 900,
+    "inner_alpha_AP_evaluations": 945,
+    "new_doctor_or_projection_search": false
+  },
+  "evaluation": {
+    "primary": "average_precision_score",
+    "primary_contrast": "C-B",
+    "mandatory_contrasts": [
+      "C-D",
+      "B-A",
+      "D-A",
+      "C-A"
+    ],
+    "aggregation": "mean seed-specific metrics and paired differences within each fold, then summarize five folds; no prediction seed ensemble",
+    "outer_labels": "no same-fold selection; cross-fold training role allowed",
+    "F1_selection_on_outer_labels": false,
+    "independence_claim": false,
+    "SD_is_CI": false
+  },
+  "screen": {
+    "mean_AP_delta_at_least": 0.005,
+    "positive_folds_at_least": 4,
+    "required_contrasts": [
+      "C-B",
+      "C-D",
+      "C-A"
+    ],
+    "meaning": "workload screening only, not statistical significance or novelty",
+    "on_failure": "stop expansion; report unsupported/inconclusive result, do not infer equivalence",
+    "on_pass": "audit implementation and novelty before freezing any confirmation protocol"
+  },
+  "limitations": [
+    "not exact EIGF/PAGTF reproduction",
+    "fixed configurations do not constitute equal-strength optimized model ranking",
+    "one fivefold does not meet repeated fivefold requirement",
+    "label provenance unresolved",
+    "no causal or universal graph-effect claim"
+  ],
+  "design_markdown_sha256": "6b4ba8059f45ffd6183fc6cb84ae578684db4e3ca304d23361d853323543771f"
+}

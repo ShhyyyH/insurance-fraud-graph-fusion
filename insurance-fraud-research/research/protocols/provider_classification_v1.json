@@ -1,0 +1,182 @@
+{
+  "protocol_version": "provider_classification_v1",
+  "date": "2026-11-23",
+  "status": "首轮实验设计规则已记录；尚未生成实际划分、特征表或模型结果。后续修改需另存版本并说明理由。",
+  "research_question": "患者和医生关系能否在机构自身理赔特征之外，提升 PotentialFraud 识别？",
+  "task": {
+    "unit": "Provider",
+    "target": "PotentialFraud",
+    "positive": "Yes",
+    "negative": "No",
+    "label_meaning": "数据集潜在欺诈标志；不等于司法认定欺诈，更不等于已知团伙成员。"
+  },
+  "data": {
+    "eligible_pool": "仅已下载 Train 系列中的5410家有标签机构及其关联理赔；患者表只做实体关联核验，首版不提取患者属性。",
+    "unlabelled_kaggle_test": "不纳入本轮图、特征或有标签评价；下载文件名中的 Test 不等于本项目的测试集。",
+    "source_sha256": {
+      "Train-1542865627584.csv": "09315a0e0c262ddfb91df15df76b196a80de2ff1001fad46b362b562df2e7e43",
+      "Train_Beneficiarydata-1542865627584.csv": "1fb7fb14efeaae04b970bfeb3176cdf938c755748217377109081d6dae01ecfd",
+      "Train_Inpatientdata-1542865627584.csv": "395bc2d01a102bf44a26ba4b36c63e7086943eaf2d5d1489c776bf47d1613ac0",
+      "Train_Outpatientdata-1542865627584.csv": "f532ed7e25f50d6abf3ba89ceeb2a23e2a352792f90d086b13999a561fd23889"
+    },
+    "provenance": "原始来源、真实/合成属性、标签形成过程及许可仍待有限核实；不能声称已核实为真实CMS欺诈数据。"
+  },
+  "split": {
+    "unit": "Provider；同一机构全部理赔只聚合为一个目标节点，不按理赔行随机划分。",
+    "ratios": {
+      "train": 0.7,
+      "validation": 0.15,
+      "test": 0.15
+    },
+    "seed": 42,
+    "stratify_by": "PotentialFraud，尽量保持各区阳性比例一致。",
+    "construction": "输入机构按Provider字符串排序；先按标签分层随机抽取30%暂存区，再将暂存区分层等分为验证和测试；两步均固定种子42，记录实际库版本、机构清单、实际计数及文件哈希。实际人数以准备程序清单为准。",
+    "label_access": "准备程序可读取全部标签以分层及检查计数；此操作不属于模型训练。训练只能读取训练标签；验证标签用于预先声明的模型/参数/阈值选择；测试标签待方案冻结后由独立评价入口读取。",
+    "seed_policy": "首轮只用本种子；不按效果重抽划分。正式结论前另行预定重复验证方案，不以一次划分声称稳健优势。",
+    "claim_limit": "随机机构留出评价；共享患者或医生可以跨区存在，不代表未见患者、未见医生或未来时间泛化。"
+  },
+  "visibility": {
+    "setting": "静态历史批次、全图无标签上下文（transductive）",
+    "graph_and_features": "训练、验证、测试机构的已发生理赔及其无标签属性和关系，均视为该历史批次已知信息；允许进入同一张图。跨区边保留。",
+    "training_labels": "仅训练机构标签参与监督损失；禁止把标签当作节点特征、边权、邻居风险比例或训练时的邻居标签输入。",
+    "transforms": "填补值、缩放系数等数据处理参数只用训练机构特征拟合，再应用于其他机构；图拓扑仅按固定无标签规则构造。",
+    "comparison_fairness": "所有方法使用相同机构划分和同一份自身特征。LR/RF/XGBoost基础对照不用跨机构关系；后续含关系的树模型与GNN可用同一份全图无标签上下文，明确区分信息预算。",
+    "claims_not_supported": [
+      "未来时间预测",
+      "首次报案时实时检测",
+      "对全新机构图的归纳泛化",
+      "完整团伙成员发现"
+    ]
+  },
+  "graph": {
+    "nodes": "全部5410家Provider；17个无投影邻居的机构保留，不因无边而排除。",
+    "shared_patient": "两家机构理赔中存在同一非空BeneID时连边。",
+    "shared_physician": "三类医生角色合并；两家机构存在同一非空医生ID时连边。",
+    "missing_markers_case_insensitive": [
+      "",
+      "NA",
+      "N/A",
+      "nan",
+      "none",
+      "null"
+    ],
+    "deduplication": "先对每个实体的Provider集合去重；多条理赔或多个角色中的同一实体不重复累计。",
+    "representation": "分关系保存无向边；每条关系内同一机构对只存一次，同时记录共享不同实体数。不得把原始ID的数字部分编码成输入。",
+    "initial_adjacency": "首轮基础图比较采用二元邻接：存在关系记1；共享实体数保留作审计，尚不选择加权改进。反向边与自环由后续具体模型规则明确记录。",
+    "interpretation": "共享患者或医生只说明业务关联，不自动说明合谋。"
+  },
+  "feature_whitelist": {
+    "version": "own_claim_features_v1",
+    "count": 18,
+    "definition": "只按本机构自身理赔聚合；不同患者/医生数仅数本机构出现的实体，不统计其他机构或邻居。",
+    "features": [
+      {
+        "name": "claim_count",
+        "definition": "该机构住院与门诊理赔总数"
+      },
+      {
+        "name": "inpatient_fraction",
+        "definition": "住院理赔数 / 理赔总数"
+      },
+      {
+        "name": "unique_patient_count",
+        "definition": "该机构理赔中不同非空 BeneID 数"
+      },
+      {
+        "name": "unique_physician_count",
+        "definition": "该机构三类医生字段合并去重后的非空医生数"
+      },
+      {
+        "name": "reimbursement_sum",
+        "definition": "有效 InscClaimAmtReimbursed 的合计"
+      },
+      {
+        "name": "reimbursement_mean",
+        "definition": "有效报销金额的均值"
+      },
+      {
+        "name": "reimbursement_std",
+        "definition": "有效报销金额的总体标准差，ddof=0；仅一个有效值时为0"
+      },
+      {
+        "name": "reimbursement_max",
+        "definition": "有效报销金额的最大值"
+      },
+      {
+        "name": "deductible_sum",
+        "definition": "有效 DeductibleAmtPaid 的合计"
+      },
+      {
+        "name": "deductible_mean",
+        "definition": "有效自付金额的均值"
+      },
+      {
+        "name": "deductible_missing_fraction",
+        "definition": "自付金额缺失的理赔数 / 理赔总数"
+      },
+      {
+        "name": "claim_duration_mean",
+        "definition": "有效 ClaimEndDt 减 ClaimStartDt 的日数均值，同日为0"
+      },
+      {
+        "name": "claim_duration_std",
+        "definition": "有效理赔日数的总体标准差，ddof=0；仅一个有效值时为0"
+      },
+      {
+        "name": "claim_duration_max",
+        "definition": "有效理赔日数的最大值"
+      },
+      {
+        "name": "claim_duration_missing_fraction",
+        "definition": "起止日期有缺失的理赔数 / 理赔总数"
+      },
+      {
+        "name": "attending_missing_fraction",
+        "definition": "AttendingPhysician 缺失的理赔比例"
+      },
+      {
+        "name": "operating_missing_fraction",
+        "definition": "OperatingPhysician 缺失的理赔比例"
+      },
+      {
+        "name": "other_physician_missing_fraction",
+        "definition": "OtherPhysician 缺失的理赔比例"
+      }
+    ],
+    "missing_numeric": "空白及统一缺失标记记缺失；非空非数值或非有限值须报告并中止。全缺失的金额合计及分布统计记缺失，不能伪装成0。训练区中位数填补；训练区整列缺失则按固定0填补并记录。",
+    "missing_dates": "缺失日期可计缺失；非空但格式错误或结束早于开始须报告并中止。日期不直接转成绝对时间序号作输入。",
+    "not_used_in_v1": [
+      "Provider/BeneID/ClaimID/医生ID原值或数字尾号",
+      "PotentialFraud及任何邻居标签统计",
+      "患者年度IP/OP报销与自付汇总",
+      "DOB/DOD/性别/种族/地区/慢病等患者属性",
+      "诊断码和手术码编码",
+      "全图度数、中心性、邻居聚合等跨机构关系特征"
+    ],
+    "availability": "报销、自付及结束日期适用于结算后历史批次分析；不能称为报案时可用特征。"
+  },
+  "evaluation": {
+    "primary": "Average Precision（AP，使用precision-recall的阶梯式加权定义）；不与梯形积分PR-AUC混称。",
+    "secondary": [
+      "ROC-AUC",
+      "验证区选择阈值后的F1、precision、recall、MCC及混淆矩阵"
+    ],
+    "threshold_selection": "在验证区所有不同预测分数及全阴性边界上选F1最大阈值；同分选较高阈值。预测规则score>=threshold；冻结后应用测试。",
+    "review_budget": "额外报告排序前5%机构的precision和recall；K=ceil(0.05*n)，边界同分按Provider字符串升序。此处K数机构，非原合成实验中的候选群组。",
+    "selection": "统一以验证AP选择模型/参数；记录全部尝试。不得用测试指标选择特征、关系、超参数、阈值或种子。",
+    "test_release": "方法、模型选择规则、参数、阈值、输入清单及实现版本固定后再做一次正式测试；若据测试修改方案，该测试区不再是新的独立证据。",
+    "not_results": "目前没有AP等机构分类结果；原群组召回率不能填入本任务。"
+  },
+  "planned_comparisons": {
+    "required_own_features": [
+      "Logistic Regression",
+      "Random Forest",
+      "XGBoost"
+    ],
+    "later_strong_control": "相同自身特征 + 简单无标签邻居聚合的树模型；具体聚合及参数在运行前另行冻结。",
+    "graph_ablation": "后续预定共享患者、共享医生、两者联合三种设置，并保持同一划分与自身特征。",
+    "novelty": "尚未证明创新点。使用GNN或共享关系本身不足以证明新意；先用基线与文献定位可检验的问题。"
+  },
+  "execution_boundary": "本文件只定义准备和评价规则；本次不运行训练或性能比较。后续由学生检查并运行实验，保留实际输出。",
+  "next_step": "准备可在VS Code运行的数据准备入口，生成机构划分、18列特征表、两类关系表及质量检查记录；暂不训练模型。"
+}

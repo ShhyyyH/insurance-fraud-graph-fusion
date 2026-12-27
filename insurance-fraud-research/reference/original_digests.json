@@ -1,0 +1,15 @@
+{
+  "prepared_manifest": "2a8fdceaf93f245cd3e107ee63b2eda018662b3b0434a53c34088fa172699791",
+  "protocols": {
+    "provider_classification_v1.json": "af1342b03fa3a369d0feb25b196619b6228511344bdd10412433d7fe78196651",
+    "provider_development_fivefold_v1.json": "e1fd61b05bffb10dc279551662fa13bd0d4ace60b162789a3622fd2238e5cdcc",
+    "provider_own_features_baselines_v1.json": "0d508b2f3b8d57dd0b09579439b6161cc9c0d9f611cd316bbf54621661f630ac",
+    "provider_fusion_attribution_v1.json": "d526296205073b95e71f934c9c842f1c5f9257a9707bf67425f9eee57c8f4d43",
+    "provider_train_size_diagnostics_v1.json": "bff695d9bca827cfa57656b89d8d7be9fa17d8229503ad66682bbfad07f839ff",
+    "provider_neural_baselines_v1.json": "36c9973446b91e037e61e432b616f1c4be9a7ae54b57db3ad8df8ba3d7845812",
+    "provider_train_relation_diagnostics_v1.json": "9749bfb69005fe888bcc60d8cf309b954c4275a77cefed986137b173f60f7d1e",
+    "provider_neural_checkpoint_selection_v2.json": "4f4e9e4dba3f263bfa475e04779506cbec7d4aa1638531eb5f7e8155c79109c2"
+  },
+  "original_cv_manifest": "c829ddbe216dd0da1d7ec6a00573dccbace666e20cbf4a279422813617e53a1e",
+  "note": "Original run provenance. Release-specific guards cover the portable copies, with the original model settings and data payload."
+}

@@ -1,0 +1,71 @@
+{
+  "version": "provider_fusion_attribution_v1",
+  "date": "2026-11-25",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "inner_fraction": 0.2,
+  "inner_seed": 20261125,
+  "alpha_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "torch_version": "2.15.0",
+  "cv_protocol": "research/protocols/provider_development_fivefold_v1.json",
+  "neural_protocol": "research/protocols/provider_neural_baselines_v1.json",
+  "design_json": "outputs/provider_research_review_20261125/fusion_attribution_design_v1.json",
+  "design_markdown": "outputs/provider_research_review_20261125/融合收益归因对照设计.md",
+  "reference_plan": "outputs/provider_development_cv_runs/20261125_161241_fivefold_v1_d11d270f/fold_plan.json",
+  "references_sha256": {
+    "research/protocols/provider_development_fivefold_v1.json": "9207b94794da9e67b3c876df3af5d2842a8742c52429a53d573052ae27bdd259",
+    "research/protocols/provider_neural_baselines_v1.json": "36c9973446b91e037e61e432b616f1c4be9a7ae54b57db3ad8df8ba3d7845812",
+    "research/protocols/provider_neural_checkpoint_selection_v2.json": "4f4e9e4dba3f263bfa475e04779506cbec7d4aa1638531eb5f7e8155c79109c2",
+    "research/protocols/provider_own_features_baselines_v1.json": "5f1de51446d95965f8303a1be1ef2064e2d2eac999fc4f0cbdb14617e11677f1",
+    "outputs/provider_research_review_20261125/fusion_attribution_design_v1.json": "9941d0b2dddf554fcbe82b6c14f9f3b7b5afffa79d4fb968aed6853cf4a6c0d4",
+    "outputs/provider_research_review_20261125/融合收益归因对照设计.md": "6b4ba8059f45ffd6183fc6cb84ae578684db4e3ca304d23361d853323543771f",
+    "outputs/provider_development_cv_runs/20261125_161241_fivefold_v1_d11d270f/run_manifest.json": "3fd8f155ae90e4f79cf5ddf75a06b8c5b6e28a054dd1c86ab35a970393e1950b",
+    "outputs/provider_development_cv_runs/20261125_161241_fivefold_v1_d11d270f/fold_plan.json": "ca40e4822f27bc2718b88399cc0b25f5dc2632eb9f646f0e298c02d08fe1d922"
+  },
+  "helpers_sha256": {
+    "prepare_provider_data.py": "f2b06cf5256abf2f9f72df3ced668ad8a621e1aa092b274e0d73954ed09d276d",
+    "provider_baselines.py": "21879882315983001ecbfe3f687d7eb0526210be3588e7144f08bc8bf975e317",
+    "provider_quantity_baselines.py": "3b50dd846fe75a317f88b4c1bac690a8905452015d3a0e41ead94dc85d9a037b",
+    "provider_nested_neighbor_baselines.py": "ab6c4faa1de26751de9b772e5379505ff18a7c8ad9b49d4e72c48d7393c876f7",
+    "provider_development_cv.py": "364acd36e5282598f08fc25bf876a6938eb181a07f57e027c4a99b693a49c29a",
+    "provider_neural_baselines.py": "2e9cfed95be33c37dbe7a86ca9c7da242d4af3057f5b37b860b1386204906997",
+    "provider_neural_selection.py": "434ad1d06ffcc1576390a5b9c646fd551e1baa1c2b14a77674a86a516b862d11",
+    "provider_neighbor_baselines.py": "7f8d158511848609dcae1dcf8b9c2f6d146c998541b7a5adfcdfef67e4eb2af5",
+    "provider_fusion_tree_worker.py": "39dd9caad35ed9998bd49089a5b52bc6c74bdda0f1ff24d46b5b2783206d876b"
+  },
+  "limitations": [
+    "Development pool already explored; not fresh confirmation.",
+    "Close parameter counts do not equate function capacity.",
+    "Fixed configurations, not optimized model ranking or exact literature reproduction.",
+    "Static transductive full unlabeled context; not future or unseen-provider evaluation.",
+    "One fivefold does not replace repeated fold evaluation.",
+    "PotentialFraud labels are not proven fraud; provenance unresolved.",
+    "Screen is not significance, equivalence or novelty.",
+    "Stop automatic expansion after result."
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "version": "provider_neural_baselines_v1",
+  "date": "2026-11-24",
+  "neighbor_protocol": "research/protocols/provider_neighbor_statistics_v1.json",
+  "neighbor_protocol_sha256": "c2311fa695c283f93e97b947e6bebdb0a266ae6d6759607e6e9b7c00370c426c",
+  "neighbor_helper_sha256": "7f8d158511848609dcae1dcf8b9c2f6d146c998541b7a5adfcdfef67e4eb2af5",
+  "prepared_manifest_sha256": "2a8fdceaf93f245cd3e107ee63b2eda018662b3b0434a53c34088fa172699791",
+  "variants": [
+    {
+      "id": "mlp",
+      "relations": []
+    },
+    {
+      "id": "sage_patient",
+      "relations": [
+        "shared_patient"
+      ]
+    },
+    {
+      "id": "sage_physician",
+      "relations": [
+        "shared_physician"
+      ]
+    },
+    {
+      "id": "sage_both",
+      "relations": [
+        "shared_patient",
+        "shared_physician"
+      ]
+    }
+  ],
+  "architecture": {
+    "input_features": 18,
+    "hidden_dim": 32,
+    "hidden_layers": 2,
+    "dropout": 0.3,
+    "activation": "ReLU",
+    "readout": "Linear(32,1)",
+    "update": "h_next=Dropout(ReLU(W_self*h+b_self+sum_r W_r*mean_r(h)))；邻居投影无偏置，自身投影有偏置。每层自身和各类邻居分别投影。",
+    "relation_mean": "每种关系二元无向、双向存储、不含自环；不同邻居等权，不按共享数加权；无邻居时该关系消息为0。",
+    "mlp": "完全相同的两层自身分支、输出层、宽度、激活和dropout，关系清单为空。",
+    "implementation": "PyTorch原生COO稀疏矩阵乘法实现GraphSAGE风格mean/root分支；双关系为分别投影后相加的扩展，不声称官方实现复现；不采样、不做隐藏层L2归一化，不加注意力或门控。"
+  },
+  "training": {
+    "epochs": 200,
+    "seed": 42,
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 2,
+    "optimizer": "AdamW",
+    "lr": 0.01,
+    "weight_decay": 0.0005,
+    "gradient_clip_norm": 5.0,
+    "batch": "full static graph",
+    "loss": "BCEWithLogitsLoss(pos_weight=train_negative/train_positive), reduction=mean; only train target nodes",
+    "deterministic_algorithms": true,
+    "log_every": 25,
+    "checkpoint": "只保存第200轮最终权重；不读取验证标签选轮次，无early stopping，无调参搜索。",
+    "initialization": "每组构造前设同一种子；先构造自身两层和输出层，再构造邻居投影，以对齐公共自身权重的初始化。构造完成后重新设同一种子，再开始训练dropout流。"
+  },
+  "preprocessing": "仅用训练机构原18项特征拟合中位数和StandardScaler；整列缺失用0。相同处理应用全图。所有网络仅接收这18项，不输入node_index、Provider、度数、旧评分或任何标签作为特征。",
+  "visibility": "沿用静态全图transductive设定：前向传播可用全图无标签属性与跨区关系；监督损失只在训练机构计算。验证/测试节点可能收到间接梯度，但它们的标签不进入训练。不能声称未来时点或未见实体图泛化。",
+  "evaluation": "4个最终模型和验证评分全部保存后，独立读取验证标签一次。复用原AP、ROC-AUC、F1阈值和5%机构预算口径；测试标签不打开或校验。引用已有3组自身基线，报告每个新模型相对同轮MLP、原最佳自身基线的AP差值。",
+  "selection": "七组（原自身LR/RF/XGBoost及4个网络）按验证AP降序选择；同分以own_lr、own_rf、own_xgb、mlp、sage_patient、sage_physician、sage_both固定顺序。全部结果均保留。",
+  "limitations": "首轮固定配置、单种子开发比较；并非最优GNN或稳定优势。GNN有额外邻居参数，记录各组参数量，同宽MLP不是严格等参数控制。无创新结论；若有增益仍需另定容量、拓扑和稳健性对照。",
+  "additional_package_versions": {
+    "torch": "2.15.0",
+    "fsspec": "2026.9.0",
+    "setuptools": "84.2.1",
+    "sympy": "1.14.0",
+    "mpmath": "1.3.0",
+    "typing_extensions": "4.16.0",
+    "filelock": "4.3.1",
+    "Jinja2": "3.1.6",
+    "MarkupSafe": "3.0.4"
+  },
+  "sources": [
+    "https://arxiv.org/abs/1706.02216",
+    "https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.nn.conv.SAGEConv.html",
+    "https://docs.pytorch.org/docs/2.15/generated/torch.sparse.mm.html",
+    "https://docs.pytorch.org/docs/2.15/notes/randomness.html"
+  ],
+  "execution": "本次实现和手工样例自检，不运行课程数据网络比较；学生从菜单9启动。",
+  "runtime_isolation": "神经网络进程只按包元数据核对XGBoost版本，不导入或拟合XGBoost。原基线只读JSON结果。自检按测试文件分开进程，神经网络样例的旧基线在独立子进程生成，避免macOS并行库混用。"
+}

@@ -1,0 +1,90 @@
+{
+  "version": "provider_own_features_baselines_v1",
+  "date": "2026-11-24",
+  "prepared_data": "outputs/provider_data_runs/20261124_202304_v1_b466ee47",
+  "prepared_manifest_sha256": "20d0dc2a854ad3e743214c3e2d8f1874172c34857d1e2ada83c673f9d6768f9e",
+  "data_protocol_sha256": "a72d4f9e330a4631e2a7f836529a7cf6f853ac5ca04d72265fa7adfa19d2685a",
+  "seed": 42,
+  "cpu_threads": 2,
+  "scope": "首轮固定配置的自身特征基线，不是调参后最优基线；没有图输入。学生自行启动实际数据实验。",
+  "features": "固定18项 own_claim_features_v1；node_index/Provider仅对齐，不进入模型。",
+  "preprocessing": "各列只用训练区有效值中位数填补；训练区整列缺失用0。LR再仅用训练区拟合StandardScaler；RF和XGBoost不缩放。不做SMOTE，不选择特征，不使用验证/测试估计处理参数。",
+  "models": [
+    {
+      "id": "lr",
+      "name": "Logistic Regression",
+      "params": {
+        "C": 1.0,
+        "l1_ratio": 0.0,
+        "solver": "lbfgs",
+        "max_iter": 5000,
+        "tol": 0.0001,
+        "class_weight": "balanced",
+        "random_state": 42
+      }
+    },
+    {
+      "id": "rf",
+      "name": "Random Forest",
+      "params": {
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_split": 2,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "bootstrap": true,
+        "class_weight": "balanced",
+        "n_jobs": 2,
+        "random_state": 42
+      }
+    },
+    {
+      "id": "xgb",
+      "name": "XGBoost",
+      "params": {
+        "n_estimators": 300,
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "min_child_weight": 1,
+        "subsample": 1.0,
+        "colsample_bytree": 1.0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 1.0,
+        "gamma": 0.0,
+        "objective": "binary:logistic",
+        "eval_metric": "logloss",
+        "tree_method": "hist",
+        "device": "cpu",
+        "n_jobs": 2,
+        "random_state": 42
+      },
+      "scale_pos_weight": "训练标签中negative/positive，仅从训练区计算"
+    }
+  ],
+  "selection": "三个模型每个只跑上述一套参数，不做搜索或早停。按验证AP降序，完全相同则model_id字符串升序选首轮最佳。",
+  "threshold": "每个模型独立在验证所有不同score及全阴性边界上最大化F1；同分取较高阈值，score>=threshold预测为1。阈值在查看测试前保存冻结。",
+  "review_budget": {
+    "fraction": 0.05,
+    "count": "ceil(0.05*N_validation)",
+    "tie_break": "Provider字符串升序"
+  },
+  "outputs": "保存规则、填补值、LR缩放参数、全部模型、验证评分及指标、版本/代码/输入/输出指纹。记录类别权重与警告；收敛失败中止。",
+  "label_visibility": "拟合及保存三个模型的验证评分后，才读取validation/labels.csv评价。此入口不打开、不计算哈希或评分test/labels.csv，不调用relations.csv。",
+  "interpretation": "验证AP用来选择模型；验证F1阈值也由验证标签选得，属于开发结果，不能充当独立测试结论。",
+  "package_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0",
+    "cloudpickle": "3.1.3",
+    "narwhals": "2.29.0",
+    "threadpoolctl": "3.8.0",
+    "networkx": "3.4.2"
+  },
+  "technical_sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html",
+    "https://xgboost.readthedocs.io/en/stable/python/python_api.html"
+  ]
+}
